@@ -1,0 +1,277 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ENUMS
+
+enum ProjectStatus {
+  PLANNING
+  IN_PROGRESS
+  ON_HOLD
+  COMPLETED
+  ARCHIVED
+}
+
+enum PublicationStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum MessageStatus {
+  NEW
+  READ
+  ARCHIVED
+}
+
+// ADMINISTRATOR
+// One owner account, provisioned privately.
+
+model AdminUser {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  passwordHash String
+  name         String
+  sessions     AdminSession[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
+
+model AdminSession {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  adminId   String
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  @@index([adminId])
+  @@index([expiresAt])
+}
+
+// LOGIN RATE LIMITING
+
+model LoginAttempt {
+  key             String    @id
+  attempts        Int       @default(0)
+  windowStartedAt DateTime  @default(now())
+  blockedUntil    DateTime?
+  updatedAt       DateTime  @updatedAt
+
+  @@index([blockedUntil])
+}
+
+// PROFILE
+// Central source for the owner's professional details.
+
+model Profile {
+  id                String      @id @default("main")
+  fullName          String
+  professionalTitle String
+  summary           String      @db.Text
+  biography         String?     @db.Text
+  location          String?
+  email             String?
+  phone             String?
+  linkedinUrl       String?
+  profileImageId    String?     @unique
+  profileImage      MediaAsset? @relation("ProfileImage", fields: [profileImageId], references: [id], onDelete: SetNull)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+}
+
+// PROJECTS
+// Portfolio case studies and project records.
+
+model Project {
+  id               String            @id @default(cuid())
+  title            String
+  slug             String            @unique
+  summary          String            @db.Text
+  description      String?           @db.Text
+  role             String?
+  organisation     String?
+  category         String?
+  context          String?           @db.Text
+  objectives       String?           @db.Text
+  responsibilities String[]          @default([])
+  team             String?
+  methodology      String?
+  tools            String[]          @default([])
+  challenges       String?           @db.Text
+  deliverables     String?           @db.Text
+  outcomes         String?           @db.Text
+  lessonsLearned   String?           @db.Text
+  startDate        DateTime?         @db.Date
+  endDate          DateTime?         @db.Date
+  status           ProjectStatus     @default(PLANNING)
+  publication      PublicationStatus @default(DRAFT)
+  featured         Boolean           @default(false)
+  sortOrder        Int               @default(0)
+  coverImageId     String?
+  coverImage       MediaAsset?       @relation("ProjectCover", fields: [coverImageId], references: [id], onDelete: SetNull)
+  images           ProjectImage[]
+  publishedAt      DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([publication, sortOrder])
+  @@index([status])
+  @@index([featured])
+}
+
+// PROJECT IMAGES
+// Connects uploaded media to project galleries.
+
+model ProjectImage {
+  id           String     @id @default(cuid())
+  projectId    String
+  mediaAssetId String
+  project      Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  mediaAsset   MediaAsset @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+  altText      String?
+  sortOrder    Int        @default(0)
+  createdAt    DateTime   @default(now())
+
+  @@unique([projectId, mediaAssetId])
+  @@index([projectId, sortOrder])
+}
+
+// PROFESSIONAL EXPERIENCE
+// Employment and relevant project-management roles.
+
+model Experience {
+  id               String    @id @default(cuid())
+  jobTitle         String
+  organisation     String
+  employmentType   String?
+  location         String?
+  description      String?   @db.Text
+  responsibilities String[]  @default([])
+  achievements     String[]  @default([])
+  startDate        DateTime  @db.Date
+  endDate          DateTime? @db.Date
+  sortOrder        Int       @default(0)
+  isPublished      Boolean   @default(true)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([sortOrder])
+  @@index([isPublished])
+}
+
+// EDUCATION
+// Academic qualifications and certifications.
+
+model Education {
+  id            String    @id @default(cuid())
+  qualification String
+  institution   String
+  course        String?
+  description   String?   @db.Text
+  startDate     DateTime? @db.Date
+  endDate       DateTime? @db.Date
+  sortOrder     Int       @default(0)
+  isPublished   Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([sortOrder])
+  @@index([isPublished])
+}
+
+// SKILLS AND COMPETENCIES
+
+model SkillCategory {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  sortOrder   Int      @default(0)
+  skills      Skill[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Skill {
+  id          String        @id @default(cuid())
+  name        String
+  description String?
+  proficiency String?
+  sortOrder   Int           @default(0)
+  isPublished Boolean       @default(true)
+  categoryId  String
+  category    SkillCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([categoryId, name])
+  @@index([categoryId, sortOrder])
+}
+
+// EDITABLE WEBSITE CONTENT
+// Flexible structured content for public pages.
+
+model SiteContent {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  title       String?
+  content     Json
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// CONTACT MESSAGES
+// Messages submitted through the public contact form.
+
+model ContactMessage {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  subject   String?
+  message   String        @db.Text
+  status    MessageStatus @default(NEW)
+  readAt    DateTime?
+  createdAt DateTime      @default(now())
+
+  @@index([status, createdAt])
+}
+
+// MEDIA LIBRARY
+// Stores Cloudinary references, not image file bytes.
+
+model MediaAsset {
+  id               String         @id @default(cuid())
+  publicId         String         @unique
+  secureUrl        String
+  resourceType     String         @default("image")
+  format           String?
+  width            Int?
+  height           Int?
+  bytes            Int?
+  altText          String?
+  profileImageFor  Profile?       @relation("ProfileImage")
+  coverForProjects Project[]      @relation("ProjectCover")
+  projectImages    ProjectImage[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+}
+
+// WEBSITE SETTINGS
+
+model SiteSettings {
+  id                 String   @id @default("main")
+  siteTitle          String
+  siteDescription    String   @db.Text
+  seoKeywords        String[] @default([])
+  ogImageUrl         String?
+  contactFormEnabled Boolean  @default(true)
+  updatedAt          DateTime @updatedAt
+}

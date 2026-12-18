@@ -1,0 +1,36 @@
+import { SiteHeader } from "@/components/layout/site-header";
+import { SiteFooter } from "@/components/layout/site-footer";
+
+import { AboutHero } from "@/components/about/about-hero";
+import { ProfessionalStory } from "@/components/about/professional-story";
+import { CoreCompetencies } from "@/components/about/core-competencies";
+import { EducationSection } from "@/components/about/education-section";
+import { ProfessionalFocus } from "@/components/about/professional-focus";
+import { AboutCta } from "@/components/about/about-cta";
+
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "About",
+  description:
+    "Learn about Oyindamola Alagbe's professional journey, academic background, project management capabilities and experience in strategic planning and technology project delivery.",
+};
+
+export default function AboutPage() {
+  return (
+    <>
+      <SiteHeader />
+
+      <main>
+        <AboutHero />
+        <ProfessionalStory />
+        <CoreCompetencies />
+        <EducationSection />
+        <ProfessionalFocus />
+        <AboutCta />
+      </main>
+
+      <SiteFooter />
+    </>
+  );
+}
