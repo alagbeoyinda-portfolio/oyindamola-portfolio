@@ -8,9 +8,11 @@ import {
   LoaderCircle,
   Pencil,
   Search,
+  Trash2,
   Upload,
   X,
 } from "lucide-react";
+import { adminNotifications } from "@/lib/admin-notifications";
 
 type MediaAsset = {
   id: string;
@@ -24,7 +26,7 @@ type MediaAsset = {
 };
 
 type MediaLibraryProps = {
-  onSelect: (asset: MediaAsset) => void;
+  onSelect?: (asset: MediaAsset) => void;
   selectedAssetId?: string | null;
   title?: string;
   description?: string;
@@ -43,8 +45,7 @@ export function MediaLibrary({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingAltText, setEditingAltText] = useState("");
   const [savingAltText, setSavingAltText] = useState(false);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const loadAssets = useCallback(async () => {
     try {
@@ -64,60 +65,57 @@ export function MediaLibrary({
 
       setAssets(result.assets ?? []);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to load the media library.",
+      adminNotifications.error(
+        "Unable to load the media library",
+        err instanceof Error ? err.message : "Please try again.",
       );
     } finally {
       setLoading(false);
     }
   }, []);
 
- useEffect(() => {
-   let cancelled = false;
+  useEffect(() => {
+    let cancelled = false;
 
-   async function loadInitialAssets() {
-     try {
-       const response = await fetch("/api/admin/media", {
-         method: "GET",
-         cache: "no-store",
-       });
+    async function loadInitialAssets() {
+      try {
+        const response = await fetch("/api/admin/media", {
+          method: "GET",
+          cache: "no-store",
+        });
 
-       const result = (await response.json()) as {
-         assets?: MediaAsset[];
-         error?: string;
-       };
+        const result = (await response.json()) as {
+          assets?: MediaAsset[];
+          error?: string;
+        };
 
-       if (!response.ok) {
-         throw new Error(result.error ?? "Unable to load the media library.");
-       }
+        if (!response.ok) {
+          throw new Error(result.error ?? "Unable to load the media library.");
+        }
 
-       if (!cancelled) {
-         setAssets(result.assets ?? []);
-         setError("");
-       }
-     } catch (err) {
-       if (!cancelled) {
-         setError(
-           err instanceof Error
-             ? err.message
-             : "Unable to load the media library.",
-         );
-       }
-     } finally {
-       if (!cancelled) {
-         setLoading(false);
-       }
-     }
-   }
+        if (!cancelled) {
+          setAssets(result.assets ?? []);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          adminNotifications.error(
+            "Unable to load the media library",
+            err instanceof Error ? err.message : "Please try again.",
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
 
-   void loadInitialAssets();
+    void loadInitialAssets();
 
-   return () => {
-     cancelled = true;
-   };
- }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const filteredAssets = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -137,8 +135,6 @@ export function MediaLibrary({
     if (!file) return;
 
     setUploading(true);
-    setError("");
-    setMessage("");
 
     try {
       const formData = new FormData();
@@ -165,10 +161,17 @@ export function MediaLibrary({
         ...current.filter((asset) => asset.id !== result.asset!.id),
       ]);
 
-      onSelect(result.asset);
-      setMessage("Image uploaded and selected successfully.");
+      onSelect?.(result.asset);
+      adminNotifications.success(
+        onSelect
+          ? "Image uploaded and selected."
+          : "Image uploaded successfully.",
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Image upload failed.");
+      adminNotifications.error(
+        "Image upload failed",
+        err instanceof Error ? err.message : "Please try again.",
+      );
     } finally {
       setUploading(false);
       event.target.value = "";
@@ -178,14 +181,10 @@ export function MediaLibrary({
   function startEditing(asset: MediaAsset) {
     setEditingId(asset.id);
     setEditingAltText(asset.altText ?? "");
-    setError("");
-    setMessage("");
   }
 
   async function saveAltText(assetId: string) {
     setSavingAltText(true);
-    setError("");
-    setMessage("");
 
     try {
       const response = await fetch(`/api/admin/media/${assetId}`, {
@@ -213,15 +212,59 @@ export function MediaLibrary({
 
       setEditingId(null);
       setEditingAltText("");
-      setMessage("Alternative text updated.");
+      adminNotifications.success("Alternative text updated.");
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to update alternative text.",
+      adminNotifications.error(
+        "Unable to update alternative text",
+        err instanceof Error ? err.message : "Please try again.",
       );
     } finally {
       setSavingAltText(false);
+    }
+  }
+
+  async function deleteAsset(asset: MediaAsset) {
+    const confirmed = window.confirm(
+      "Permanently delete this image? Images used by a profile or project cannot be deleted.",
+    );
+
+    if (!confirmed) return;
+
+    setDeletingId(asset.id);
+
+    try {
+      const response = await fetch(`/api/admin/media/${asset.id}`, {
+        method: "DELETE",
+      });
+
+      const result = (await response.json()) as {
+        error?: string;
+        warning?: string;
+      };
+
+      if (!response.ok) {
+        throw new Error(result.error ?? "Unable to delete this image.");
+      }
+
+      setAssets((current) =>
+        current.filter((item) => item.id !== asset.id),
+      );
+
+      if (result.warning) {
+        adminNotifications.error(
+          "Image deleted, but Cloudinary cleanup needs attention",
+          result.warning,
+        );
+      } else {
+        adminNotifications.success("Image deleted successfully.");
+      }
+    } catch (err) {
+      adminNotifications.error(
+        "Unable to delete image",
+        err instanceof Error ? err.message : "Please try again.",
+      );
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -263,24 +306,6 @@ export function MediaLibrary({
           className="h-11 w-full rounded-lg border border-[#E5E7E5] bg-white pl-10 pr-3 text-sm text-[#252C30] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/10"
         />
       </div>
-
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-        >
-          {error}
-        </div>
-      )}
-
-      {message && (
-        <div
-          role="status"
-          className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-        >
-          {message}
-        </div>
-      )}
 
       {loading ? (
         <div className="flex min-h-40 items-center justify-center gap-2 text-sm text-[#6B7280]">
@@ -396,7 +421,7 @@ export function MediaLibrary({
                         <button
                           type="button"
                           onClick={() => startEditing(asset)}
-                          className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium text-[#6B7280] transition hover:bg-[#F3F4F2] hover:text-[#252C30]"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium text-[#6B7280] transition hover:bg-[#F3F4F2] hover:text-[#252C30]"
                         >
                           <Pencil className="size-3.5" />
                           Edit alt text
@@ -405,24 +430,40 @@ export function MediaLibrary({
                     </>
                   )}
 
+                  {onSelect && (
+                    <button
+                      type="button"
+                      onClick={() => onSelect(asset)}
+                      disabled={editing}
+                      className={`inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-lg text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                        selected
+                          ? "border border-[#0F766E] bg-[#E8F3F1] text-[#0F766E]"
+                          : "bg-[#F3F4F2] text-[#252C30] hover:bg-[#E8ECE8]"
+                      }`}
+                    >
+                      {selected ? (
+                        <>
+                          <Check className="size-3.5" />
+                          Currently selected
+                        </>
+                      ) : (
+                        "Select this image"
+                      )}
+                    </button>
+                  )}
+
                   <button
                     type="button"
-                    onClick={() => onSelect(asset)}
-                    disabled={editing}
-                    className={`inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
-                      selected
-                        ? "border border-[#0F766E] bg-[#E8F3F1] text-[#0F766E]"
-                        : "bg-[#F3F4F2] text-[#252C30] hover:bg-[#E8ECE8]"
-                    }`}
+                    onClick={() => void deleteAsset(asset)}
+                    disabled={editing || selected || deletingId === asset.id}
+                    className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-red-200 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {selected ? (
-                      <>
-                        <Check className="size-3.5" />
-                        Currently selected
-                      </>
+                    {deletingId === asset.id ? (
+                      <LoaderCircle className="size-3.5 animate-spin" />
                     ) : (
-                      "Select this image"
+                      <Trash2 className="size-3.5" />
                     )}
+                    {deletingId === asset.id ? "Deleting..." : "Delete image"}
                   </button>
                 </div>
               </article>
@@ -436,7 +477,6 @@ export function MediaLibrary({
           type="button"
           onClick={() => {
             setLoading(true);
-            setError("");
             void loadAssets();
           }}
           disabled={loading}

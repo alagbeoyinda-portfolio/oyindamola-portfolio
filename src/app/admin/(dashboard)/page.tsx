@@ -1,5 +1,15 @@
 import type { Metadata } from "next";
-import { FolderKanban, BriefcaseBusiness, Globe, Settings } from "lucide-react";
+import Link from "next/link";
+import {
+  FolderKanban,
+  Images,
+  BriefcaseBusiness,
+  GraduationCap,
+  Globe,
+  Settings,
+  ArrowUpRight,
+  Clock3,
+} from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -15,30 +25,48 @@ const dashboardModules = [
     description: "Create, edit and manage portfolio projects.",
     icon: FolderKanban,
     href: "/admin/projects",
+    available: true,
+  },
+  {
+    title: "Media Library",
+    description: "Upload, organise and manage reusable portfolio images.",
+    icon: Images,
+    href: "/admin/media",
+    available: true,
   },
   {
     title: "Experience",
     description: "Manage professional roles and career history.",
     icon: BriefcaseBusiness,
     href: "/admin/experiences",
+    available: false,
+  },
+  {
+    title: "Education",
+    description: "Manage academic qualifications and education history.",
+    icon: GraduationCap,
+    href: "/admin/education",
+    available: false,
   },
   {
     title: "Website Content",
     description: "Update homepage, biography and website sections.",
     icon: Globe,
     href: "/admin/content",
+    available: false,
   },
   {
     title: "Settings",
     description: "Manage website preferences and SEO information.",
     icon: Settings,
     href: "/admin/settings",
+    available: false,
   },
 ];
 
 export default function AdminDashboardPage() {
   return (
-    <main>
+    <div>
       <div className="mb-8">
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#0F766E]">
           Workspace
@@ -55,37 +83,71 @@ export default function AdminDashboardPage() {
       </div>
 
       <section>
-        <h2 className="mb-4 text-sm font-semibold text-[#252C30]">
-          Management
-        </h2>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-sm font-semibold text-[#252C30]">
+            Management
+          </h2>
+          <p className="text-xs text-[#9CA3AF]">
+            Select a module to get started
+          </p>
+        </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {dashboardModules.map((module) => {
             const Icon = module.icon;
 
-            return (
-              <article
-                key={module.title}
-                className="rounded-xl border border-[#E5E7E5] bg-white p-6 transition hover:border-[#0F766E]/40 hover:shadow-sm"
-              >
+            const cardContent = (
+              <>
                 <div className="mb-5 flex size-11 items-center justify-center rounded-xl bg-[#0F766E]/10 text-[#0F766E]">
                   <Icon className="size-5" />
                 </div>
 
-                <h3 className="font-semibold text-[#252C30]">{module.title}</h3>
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-semibold text-[#252C30]">
+                    {module.title}
+                  </h3>
+
+                  {module.available ? (
+                    <ArrowUpRight className="size-4 text-[#0F766E]" />
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#F3F4F2] px-2.5 py-1 text-[10px] font-semibold text-[#8A9295]">
+                      <Clock3 className="size-3" />
+                      Coming soon
+                    </span>
+                  )}
+                </div>
 
                 <p className="mt-2 text-sm leading-6 text-[#6B7280]">
                   {module.description}
                 </p>
 
-                <p className="mt-5 text-xs font-semibold text-[#0F766E]">
-                  Coming next
-                </p>
+                {module.available && (
+                  <p className="mt-5 text-xs font-semibold text-[#0F766E]">
+                    Open module
+                  </p>
+                )}
+              </>
+            );
+
+            return module.available ? (
+              <Link
+                key={module.title}
+                href={module.href}
+                className="group rounded-xl border border-[#E5E7E5] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#0F766E]/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
+              >
+                {cardContent}
+              </Link>
+            ) : (
+              <article
+                key={module.title}
+                className="rounded-xl border border-[#E5E7E5] bg-white p-6"
+              >
+                {cardContent}
               </article>
             );
           })}
         </div>
       </section>
-    </main>
+    </div>
   );
 }

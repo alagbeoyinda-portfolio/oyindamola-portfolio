@@ -60,6 +60,9 @@ type ProjectFormData = {
   deliverables: string | null;
   outcomes: string | null;
   lessonsLearned: string | null;
+  liveUrl: string | null;
+  repositoryUrl: string | null;
+  caseStudyUrl: string | null;
   startDate: Date | null;
   endDate: Date | null;
   status: string;
@@ -174,10 +177,10 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-[#E5E7E5] bg-white p-5 sm:p-7">
+    <section className="min-w-0 rounded-2xl border border-[#E5E7E5] bg-white p-4 sm:p-7">
       <div className="mb-6">
         <h2 className="text-lg font-semibold text-[#252C30]">{title}</h2>
-        <p className="mt-1 text-sm leading-6 text-[#6B7280]">{description}</p>
+        <p className="mt-1 wrap-break-word text-sm leading-6 text-[#6B7280]">{description}</p>
       </div>
 
       {children}
@@ -458,6 +461,38 @@ export function ProjectForm({ project }: { project?: ProjectFormData }) {
       />
 
       <Section
+        title="Project links"
+        description="Add optional links to the live project, source repository or an external case study. Only links you provide will appear on the public project page."
+      >
+        <div className="grid min-w-0 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <Field
+            label="Live project URL"
+            name="liveUrl"
+            type="url"
+            placeholder="https://example.com"
+            defaultValue={project?.liveUrl ?? ""}
+            error={errors?.liveUrl?.[0]}
+          />
+          <Field
+            label="Source code URL"
+            name="repositoryUrl"
+            type="url"
+            placeholder="https://github.com/..."
+            defaultValue={project?.repositoryUrl ?? ""}
+            error={errors?.repositoryUrl?.[0]}
+          />
+          <Field
+            label="Case study URL"
+            name="caseStudyUrl"
+            type="url"
+            placeholder="https://example.com/case-study"
+            defaultValue={project?.caseStudyUrl ?? ""}
+            error={errors?.caseStudyUrl?.[0]}
+          />
+        </div>
+      </Section>
+
+      <Section
         title="Project media"
         description="Choose a cover image and build an ordered gallery to showcase this project."
       >
@@ -473,7 +508,7 @@ export function ProjectForm({ project }: { project?: ProjectFormData }) {
             </div>
 
             {coverAsset ? (
-              <div className="relative aspect-[16/9] max-w-2xl overflow-hidden rounded-xl border border-[#E5E7E5] bg-[#F7F7F4]">
+              <div className="relative aspect-video w-full max-w-2xl min-w-0 overflow-hidden rounded-xl border border-[#E5E7E5] bg-[#F7F7F4]">
                 <Image
                   src={coverAsset.secureUrl}
                   alt={coverAsset.altText ?? "Selected project cover"}
@@ -486,14 +521,14 @@ export function ProjectForm({ project }: { project?: ProjectFormData }) {
                 <button
                   type="button"
                   onClick={() => setCoverAsset(null)}
-                  className="absolute right-3 top-3 inline-flex items-center gap-2 rounded-lg bg-white/95 px-3 py-2 text-xs font-semibold text-red-600 shadow-sm transition hover:bg-white"
+                  className="absolute right-2 top-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-white/95 px-3 py-2 text-xs font-semibold text-red-600 shadow-sm transition hover:bg-white"
                 >
                   <Trash2 className="size-4" />
                   Remove cover
                 </button>
               </div>
             ) : (
-              <div className="flex aspect-[16/9] max-w-2xl flex-col items-center justify-center rounded-xl border border-dashed border-[#D1D5D1] bg-[#F7F7F4] text-center">
+              <div className="flex aspect-video w-full max-w-2xl min-w-0 flex-col items-center justify-center px-3 rounded-xl border border-dashed border-[#D1D5D1] bg-[#F7F7F4] text-center">
                 <ImagePlus className="size-8 text-[#9CA3AF]" />
                 <p className="mt-2 text-sm font-medium text-[#6B7280]">
                   No cover image selected
@@ -517,9 +552,9 @@ export function ProjectForm({ project }: { project?: ProjectFormData }) {
                 {galleryAssets.map((item, index) => (
                   <div
                     key={item.asset.id}
-                    className="grid gap-4 rounded-xl border border-[#E5E7E5] p-3 sm:grid-cols-[160px_minmax(0,1fr)]"
+                    className="grid min-w-0 gap-4 rounded-xl border border-[#E5E7E5] p-3 sm:grid-cols-[160px_minmax(0,1fr)]"
                   >
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-[#F7F7F4]">
+                    <div className="relative aspect-4/3 overflow-hidden rounded-lg bg-[#F7F7F4]">
                       <Image
                         src={item.asset.secureUrl}
                         alt={item.altText || "Project gallery image"}
@@ -531,7 +566,7 @@ export function ProjectForm({ project }: { project?: ProjectFormData }) {
                     </div>
 
                     <div className="min-w-0 space-y-3">
-                      <div className="flex items-center justify-between gap-3">
+                      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                         <p className="text-xs font-semibold text-[#6B7280]">
                           Gallery image {index + 1}
                         </p>
@@ -542,7 +577,7 @@ export function ProjectForm({ project }: { project?: ProjectFormData }) {
                             disabled={index === 0}
                             onClick={() => moveGalleryImage(index, -1)}
                             aria-label={`Move gallery image ${index + 1} up`}
-                            className="rounded-md border border-[#E5E7E5] p-2 text-[#6B7280] transition hover:bg-[#F7F7F4] disabled:cursor-not-allowed disabled:opacity-30"
+                            className="cursor-pointer rounded-md border border-[#E5E7E5] p-2 text-[#6B7280] transition hover:bg-[#F7F7F4] disabled:cursor-not-allowed disabled:opacity-30"
                           >
                             <ArrowUp className="size-4" />
                           </button>
@@ -552,7 +587,7 @@ export function ProjectForm({ project }: { project?: ProjectFormData }) {
                             disabled={index === galleryAssets.length - 1}
                             onClick={() => moveGalleryImage(index, 1)}
                             aria-label={`Move gallery image ${index + 1} down`}
-                            className="rounded-md border border-[#E5E7E5] p-2 text-[#6B7280] transition hover:bg-[#F7F7F4] disabled:cursor-not-allowed disabled:opacity-30"
+                            className="cursor-pointer rounded-md border border-[#E5E7E5] p-2 text-[#6B7280] transition hover:bg-[#F7F7F4] disabled:cursor-not-allowed disabled:opacity-30"
                           >
                             <ArrowDown className="size-4" />
                           </button>
@@ -568,7 +603,7 @@ export function ProjectForm({ project }: { project?: ProjectFormData }) {
                               )
                             }
                             aria-label={`Remove gallery image ${index + 1}`}
-                            className="rounded-md border border-red-100 p-2 text-red-600 transition hover:bg-red-50"
+                            className="cursor-pointer rounded-md border border-red-100 p-2 text-red-600 transition hover:bg-red-50"
                           >
                             <Trash2 className="size-4" />
                           </button>
@@ -785,7 +820,7 @@ export function ProjectForm({ project }: { project?: ProjectFormData }) {
       <div className="flex flex-col-reverse justify-between gap-3 sm:flex-row sm:items-center">
         <Link
           href="/admin/projects"
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#E5E7E5] px-5 text-sm font-semibold text-[#6B7280] transition hover:bg-white hover:text-[#252C30]"
+          className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#E5E7E5] px-5 text-sm font-semibold text-[#6B7280] transition hover:bg-white hover:text-[#252C30]"
         >
           <ArrowLeft className="size-4" />
           Back to projects
@@ -794,7 +829,7 @@ export function ProjectForm({ project }: { project?: ProjectFormData }) {
         <button
           type="submit"
           disabled={isPending}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#0F766E] px-6 text-sm font-semibold text-white transition hover:bg-[#115E59] disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#0F766E] px-6 text-sm font-semibold text-white transition hover:bg-[#115E59] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isPending ? (
             <>

@@ -48,7 +48,7 @@ export function DeleteProjectButton({
       disabled={isPending}
       aria-label={`Delete ${projectTitle}`}
       title="Delete project"
-      className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+      className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
     >
       {isPending ? (
         <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import {
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   CalendarDays,
   CheckCircle2,
@@ -50,6 +51,9 @@ async function getPublishedProject(slug: string) {
       deliverables: true,
       outcomes: true,
       lessonsLearned: true,
+      liveUrl: true,
+      repositoryUrl: true,
+      caseStudyUrl: true,
       startDate: true,
       endDate: true,
       status: true,
@@ -249,6 +253,26 @@ async function ProjectCaseStudyContent({ params }: ProjectPageProps) {
               {project.summary}
             </p>
           </div>
+
+          {(project.liveUrl || project.repositoryUrl || project.caseStudyUrl) && (
+            <div className="mt-8 flex flex-wrap gap-3">
+              {project.liveUrl && (
+                <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" aria-label="Open live project in a new tab" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#0F766E] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#115E59] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2">
+                  View Live Project <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              )}
+              {project.repositoryUrl && (
+                <a href={project.repositoryUrl} target="_blank" rel="noopener noreferrer" aria-label="Open source code in a new tab" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#252C30]/20 px-5 py-3 text-sm font-semibold text-[#252C30] transition hover:border-[#0F766E] hover:text-[#0F766E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2">
+                  View Source Code <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              )}
+              {project.caseStudyUrl && (
+                <a href={project.caseStudyUrl} target="_blank" rel="noopener noreferrer" aria-label="Open case study in a new tab" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#252C30]/20 px-5 py-3 text-sm font-semibold text-[#252C30] transition hover:border-[#0F766E] hover:text-[#0F766E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2">
+                  View Case Study <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          )}
 
           {/* Project information */}
           <div className="mt-12 grid gap-7 border-y border-[#252C30]/10 py-7 sm:grid-cols-2 lg:grid-cols-4">
@@ -499,7 +523,6 @@ async function ProjectCaseStudyContent({ params }: ProjectPageProps) {
               className="transition-transform group-hover:-translate-x-1"
             />
             Explore more projects
-            <ArrowUpRight size={16} />
           </Link>
         </section>
       </main>

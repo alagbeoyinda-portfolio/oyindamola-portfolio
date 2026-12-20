@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
 import { z } from "zod";
 
@@ -20,7 +21,6 @@ const loginSchema = z.object({
 
 export type LoginState = {
   error?: string;
-  success?: boolean;
 };
 
 function getClientIp(headerStore: Headers): string {
@@ -90,7 +90,7 @@ export async function loginAdmin(
   await clearAccountLoginAttempts(email);
   await createAdminSession(admin.id);
 
-  return { success: true };
+  redirect("/admin");
 }
 
 export async function logoutAdmin(): Promise<{ success: boolean }> {

@@ -254,7 +254,7 @@ export default async function ProjectsPage({
 
             <button
               type="submit"
-              className="h-11 rounded-lg bg-[#0F766E] px-5 text-sm font-semibold text-white transition hover:bg-[#115E59]"
+              className="h-11 cursor-pointer rounded-lg bg-[#0F766E] px-5 text-sm font-semibold text-white transition hover:bg-[#115E59]"
             >
               Apply
             </button>

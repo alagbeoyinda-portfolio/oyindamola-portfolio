@@ -1,7 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { useActionState, useState } from "react";
 import {
   Eye,
   EyeOff,
@@ -10,38 +9,17 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-import { adminNotifications } from "@/lib/admin-notifications";
-
 import { loginAdmin, type LoginState } from "@/actions/auth";
 
 const initialState: LoginState = {};
 
 export function LoginForm() {
-  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
 
   const [state, formAction, isPending] = useActionState(
     loginAdmin,
     initialState,
   );
-
-  const hasHandledSuccess = useRef(false);
-
-  useEffect(() => {
-    if (!state.success || hasHandledSuccess.current) {
-      return;
-    }
-
-    hasHandledSuccess.current = true;
-
-    adminNotifications.success(
-      "Welcome back!",
-      "You have successfully signed in.",
-    );
-
-    router.replace("/admin");
-    router.refresh();
-  }, [state.success, router]);
 
   return (
     <form action={formAction} className="space-y-5">

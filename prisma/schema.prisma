@@ -107,6 +107,9 @@ model Project {
   deliverables     String?           @db.Text
   outcomes         String?           @db.Text
   lessonsLearned   String?           @db.Text
+  liveUrl          String?
+  repositoryUrl    String?
+  caseStudyUrl     String?
   startDate        DateTime?         @db.Date
   endDate          DateTime?         @db.Date
   status           ProjectStatus     @default(PLANNING)
