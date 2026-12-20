@@ -1,14 +1,15 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 
 import { AboutHero } from "@/components/about/about-hero";
 import { ProfessionalStory } from "@/components/about/professional-story";
 import { CoreCompetencies } from "@/components/about/core-competencies";
-import { EducationSection } from "@/components/about/education-section";
+import { EducationSectionData } from "@/components/about/education-section-data";
 import { ProfessionalFocus } from "@/components/about/professional-focus";
 import { AboutCta } from "@/components/about/about-cta";
-
-import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "About",
@@ -25,7 +26,11 @@ export default function AboutPage() {
         <AboutHero />
         <ProfessionalStory />
         <CoreCompetencies />
-        <EducationSection />
+
+        <Suspense fallback={null}>
+          <EducationSectionData />
+        </Suspense>
+
         <ProfessionalFocus />
         <AboutCta />
       </main>

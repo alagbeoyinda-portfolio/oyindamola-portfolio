@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -22,8 +23,32 @@ export default function ExperiencePage() {
 
       <main>
         <ExperienceHero />
-        <ProfessionalExperience />
-        <TechnologyProjects />
+        <Suspense
+          fallback={
+            <section className="bg-white section-padding">
+              <div className="container-main">
+                <p className="text-sm text-muted-foreground">
+                  Loading employment history...
+                </p>
+              </div>
+            </section>
+          }
+        >
+          <ProfessionalExperience />
+        </Suspense>
+        <Suspense
+          fallback={
+            <section className="section-padding bg-background">
+              <div className="container-main">
+                <p className="text-sm text-muted-foreground">
+                  Loading technology projects...
+                </p>
+              </div>
+            </section>
+          }
+        >
+          <TechnologyProjects />
+        </Suspense>
         <ProfessionalCapabilities />
         <ExperienceCta />
       </main>

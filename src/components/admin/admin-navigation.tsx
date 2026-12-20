@@ -14,6 +14,7 @@ import {
   Menu,
   X,
   LockKeyhole,
+  Layers3,
 } from "lucide-react";
 
 const navigationItems = [
@@ -39,13 +40,19 @@ const navigationItems = [
     label: "Experience",
     href: "/admin/experiences",
     icon: BriefcaseBusiness,
-    status: "coming",
+    status: "available",
+  },
+  {
+    label: "Technology Projects",
+    href: "/admin/technology-projects",
+    icon: Layers3,
+    status: "available",
   },
   {
     label: "Education",
     href: "/admin/education",
     icon: GraduationCap,
-    status: "coming",
+    status: "available",
   },
   {
     label: "Website Content",
