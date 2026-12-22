@@ -6,6 +6,7 @@ import { ProjectsPreview } from "@/components/home/projects-preview";
 import { ExperiencePreview } from "@/components/home/experience-preview";
 import { ContactPreview } from "@/components/home/contact-preview";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { FloatingWhatsApp } from "@/components/home/floating-whatsapp";
 
 export default function Home() {
   return (
@@ -23,6 +24,7 @@ export default function Home() {
         <ContactPreview />
       </main>
         <SiteFooter />
+        <FloatingWhatsApp />
     </>
   );
 }
