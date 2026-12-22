@@ -61,7 +61,7 @@ async function AdminSessionGate({
         </div>
       </header>
 
-      <div className="mx-auto flex min-h-[calc(100vh-73px)] max-w-[1600px]">
+      <div className="mx-auto flex min-h-[calc(100vh-73px)] max-w-[1600px] flex-col lg:flex-row">
         <AdminNavigation />
         <main className="min-w-0 flex-1 px-5 py-7 sm:px-8 sm:py-9">
           {children}
