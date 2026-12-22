@@ -1,7 +1,26 @@
+import { connection } from "next/server";
 import Link from "next/link";
-import { ArrowRight, ExternalLink, Mail } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
+import { FaLinkedinIn } from "react-icons/fa";
 
-export function ExperienceCta() {
+import { prisma } from "@/lib/prisma";
+
+export async function ExperienceCta() {
+  await connection();
+
+  const profile = await prisma.profile.findUnique({
+    where: { id: "main" },
+    select: {
+      email: true,
+      linkedinUrl: true,
+    },
+  });
+
+  const email = profile?.email?.trim() || "hello@alagbeoyinda.com";
+  const linkedinUrl =
+    profile?.linkedinUrl?.trim() ||
+    "https://www.linkedin.com/in/oyinalagbe/";
+
   return (
     <section className="bg-background section-padding">
       <div className="container-main">
@@ -35,20 +54,25 @@ export function ExperienceCta() {
                 </Link>
 
                 <a
-                  href="https://www.linkedin.com/in/oyinalagbe/"
+                  href={linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-full border border-white/20 px-7 py-3.5 text-sm font-semibold text-white transition-all duration-200 hover:border-champagne hover:bg-champagne hover:text-charcoal"
                 >
-                  <ExternalLink size={16} />
+                  <FaLinkedinIn size={16} aria-hidden="true" />
                   LinkedIn
                 </a>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 border-t border-white/15 pt-6 text-sm text-white/65 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-              <Mail size={18} className="text-[#c5a77d]" />
-              <span>Open to professional conversations</span>
+            <div className="flex flex-col gap-3 border-t border-white/15 pt-6 text-sm lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+              <a
+                href={`mailto:${email}`}
+                className="inline-flex items-center gap-3 font-medium text-white/80 transition-colors hover:text-champagne"
+              >
+                <Mail size={18} className="shrink-0 text-[#c5a77d]" />
+                <span>{email}</span>
+              </a>
             </div>
           </div>
         </div>

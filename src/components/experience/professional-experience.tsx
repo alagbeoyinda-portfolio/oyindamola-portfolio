@@ -38,7 +38,7 @@ export async function ProfessionalExperience() {
         </div>
 
         {professionalRoles.length > 0 ? (
-          <div className="relative mt-14 space-y-12 before:absolute before:bottom-3 before:left-[19px] before:top-3 before:w-px before:bg-border md:mt-20 md:space-y-16 md:before:left-[215px]">
+          <div className="relative mt-14 space-y-12 before:absolute before:bottom-3 before:left-4.75 before:top-3 before:w-px before:bg-border md:mt-20 md:space-y-16 md:before:left-53.75">
             {professionalRoles.map((item) => {
               const period = `${formatEmploymentDate(item.startDate)} – ${
                 item.endDate
@@ -51,7 +51,7 @@ export async function ProfessionalExperience() {
                   key={item.id}
                   className="relative grid gap-6 pl-14 md:grid-cols-[220px_1fr] md:gap-12 md:pl-0"
                 >
-                  <div className="absolute left-0 top-0 flex h-10 w-10 items-center justify-center rounded-full border border-teal/20 bg-background text-teal md:left-[195px]">
+                  <div className="absolute left-0 top-0 flex h-10 w-10 items-center justify-center rounded-full border border-teal/20 bg-background text-teal md:left-48.75">
                     <BriefcaseBusiness size={17} />
                   </div>
 
@@ -91,7 +91,7 @@ export async function ProfessionalExperience() {
                               key={`${item.id}-responsibility-${index}`}
                               className="flex gap-3 text-sm leading-7 text-muted-foreground"
                             >
-                              <span className="mt-[11px] h-1.5 w-1.5 shrink-0 rounded-full bg-teal" />
+                              <span className="mt-2.75 h-1.5 w-1.5 shrink-0 rounded-full bg-teal" />
                               <span>{responsibility}</span>
                             </li>
                           ))}
@@ -111,7 +111,7 @@ export async function ProfessionalExperience() {
                               key={`${item.id}-achievement-${index}`}
                               className="flex gap-3 text-sm leading-7 text-muted-foreground"
                             >
-                              <span className="mt-[11px] h-1.5 w-1.5 shrink-0 rounded-full bg-teal" />
+                              <span className="mt-2.75 h-1.5 w-1.5 shrink-0 rounded-full bg-teal" />
                               <span>{achievement}</span>
                             </li>
                           ))}

@@ -1,5 +1,8 @@
 import { ArrowUpRight, Building2, Layers3, Target } from "lucide-react";
 import Link from "next/link";
+import { connection } from "next/server";
+
+import { prisma } from "@/lib/prisma";
 
 const focusAreas = [
   {
@@ -30,35 +33,31 @@ const focusAreas = [
   },
 ];
 
-const careerHighlights = [
-  {
-    period: "Dec 2026 – Present",
-    role: "Project Manager",
-    organisation: "Eliam One",
-    description:
-      "Leading project management for an MVP focused on cultural discovery, community and marketplace experiences. Currently in the Define / Sprint 0 phase.",
-    status: "In progress",
-  },
-  {
-    period: "Nov 2026 – Dec 2026",
-    role: "Project Manager",
-    organisation: "Nemblo HR · Stanix Consulting",
-    description:
-      "Led delivery of an HR management tool MVP across a four-week, four-sprint Agile cycle, including backlog prioritisation, daily stand-ups, sprint reviews and stakeholder reporting.",
-    status: "Completed",
-  },
-  {
-    period: "Nov 2018 – Present",
-    role: "Senior Planning Officer",
-    organisation:
-      "Office of Public-Private Partnerships, Lagos State Government",
-    description:
-      "Responsible for budget processes, PPP project monitoring, milestone and risk tracking, stakeholder coordination and management reporting.",
-    status: "Current role",
-  },
-];
+function formatEmploymentDate(date: Date) {
+  return new Intl.DateTimeFormat("en-GB", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}
 
-export function ProfessionalFocus() {
+export async function ProfessionalFocus() {
+  await connection();
+
+  const careerHighlights = await prisma.experience.findMany({
+    where: { isPublished: true },
+    orderBy: [{ sortOrder: "asc" }, { startDate: "desc" }],
+    take: 3,
+    select: {
+      id: true,
+      jobTitle: true,
+      organisation: true,
+      description: true,
+      startDate: true,
+      endDate: true,
+    },
+  });
+
   return (
     <section className="section-padding bg-background">
       <div className="container-main">
@@ -94,6 +93,7 @@ export function ProfessionalFocus() {
                   <span className="flex size-12 items-center justify-center rounded-xl bg-teal/10 text-teal">
                     <Icon className="size-5" />
                   </span>
+
                   <span className="text-xs font-semibold tracking-widest text-muted-foreground/60">
                     {area.number}
                   </span>
@@ -129,13 +129,14 @@ export function ProfessionalFocus() {
           })}
         </div>
 
-        {/* Career highlights */}
+        {/* Database-driven career highlights */}
         <div className="mt-20">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-champagne">
                 Selected career highlights
               </span>
+
               <h3 className="mt-4 font-display text-3xl text-charcoal sm:text-4xl">
                 Experience in practice.
               </h3>
@@ -151,38 +152,54 @@ export function ProfessionalFocus() {
           </div>
 
           <div className="mt-10 border-t border-border">
-            {careerHighlights.map((item) => (
-              <article
-                key={item.organisation}
-                className="grid gap-4 border-b border-border py-7 md:grid-cols-[180px_1fr] md:gap-10"
-              >
-                <div>
-                  <span className="text-xs font-semibold text-muted-foreground">
-                    {item.period}
-                  </span>
-                </div>
+            {careerHighlights.length > 0 ? (
+              careerHighlights.map((item) => {
+                const period = `${formatEmploymentDate(item.startDate)} – ${
+                  item.endDate
+                    ? formatEmploymentDate(item.endDate)
+                    : "Present"
+                }`;
 
-                <div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <h4 className="font-display text-xl text-charcoal sm:text-2xl">
-                      {item.role}
-                    </h4>
+                return (
+                  <article
+                    key={item.id}
+                    className="grid gap-4 border-b border-border py-7 md:grid-cols-[180px_1fr] md:gap-10"
+                  >
+                    <div>
+                      <span className="text-xs font-semibold text-muted-foreground">
+                        {period}
+                      </span>
+                    </div>
 
-                    <span className="rounded-full bg-[#F0F1EE] px-3 py-1 text-[10px] font-semibold text-muted-foreground">
-                      {item.status}
-                    </span>
-                  </div>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <h4 className="font-display text-xl text-charcoal sm:text-2xl">
+                          {item.jobTitle}
+                        </h4>
 
-                  <p className="mt-1 text-sm font-semibold text-teal">
-                    {item.organisation}
-                  </p>
+                        <span className="rounded-full bg-[#F0F1EE] px-3 py-1 text-[10px] font-semibold text-muted-foreground">
+                          {item.endDate ? "Previous role" : "Current role"}
+                        </span>
+                      </div>
 
-                  <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
-                    {item.description}
-                  </p>
-                </div>
-              </article>
-            ))}
+                      <p className="mt-1 text-sm font-semibold text-teal">
+                        {item.organisation}
+                      </p>
+
+                      {item.description && (
+                        <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
+                  </article>
+                );
+              })
+            ) : (
+              <p className="py-8 text-sm text-muted-foreground">
+                Professional experience will be updated soon.
+              </p>
+            )}
           </div>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { SiteHeader } from "@/components/layout/site-header";
 import { HeroSection } from "@/components/home/hero-section";
 import { AboutPreview } from "@/components/home/about-preview";
@@ -13,8 +14,12 @@ export default function Home() {
       <main>
         <HeroSection />
         <AboutPreview />
-        <ProjectsPreview />
-        <ExperiencePreview />
+        <Suspense fallback={null}>
+          <ProjectsPreview />
+        </Suspense>
+        <Suspense fallback={null}>
+          <ExperiencePreview />
+        </Suspense>
         <ContactPreview />
       </main>
         <SiteFooter />

@@ -78,6 +78,7 @@ model Profile {
   location          String?
   email             String?
   phone             String?
+  whatsapp          String?
   linkedinUrl       String?
   profileImageId    String?     @unique
   profileImage      MediaAsset? @relation("ProfileImage", fields: [profileImageId], references: [id], onDelete: SetNull)

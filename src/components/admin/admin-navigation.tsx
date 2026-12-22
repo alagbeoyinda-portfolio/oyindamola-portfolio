@@ -9,8 +9,8 @@ import {
   Images,
   BriefcaseBusiness,
   GraduationCap,
-  Globe,
   Settings,
+  Mail,
   Menu,
   X,
   LockKeyhole,
@@ -55,16 +55,22 @@ const navigationItems = [
     status: "available",
   },
   {
-    label: "Website Content",
-    href: "/admin/content",
-    icon: Globe,
-    status: "coming",
+    label: "Skills & Capabilities",
+    href: "/admin/skills",
+    icon: Layers3,
+    status: "available",
+  },
+  {
+    label: "Contact & Messages",
+    href: "/admin/contact",
+    icon: Mail,
+    status: "available",
   },
   {
     label: "Settings",
     href: "/admin/settings",
     icon: Settings,
-    status: "coming",
+    status: "available",
   },
 ] as const;
 
@@ -79,24 +85,6 @@ function NavigationLinks({ onNavigate }: { onNavigate?: () => void }) {
           item.href === "/admin"
             ? pathname === "/admin"
             : pathname === item.href || pathname.startsWith(`${item.href}/`);
-
-        if (item.status === "coming") {
-          return (
-            <div
-              key={item.label}
-              aria-disabled="true"
-              className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 text-sm text-[#9CA3AF]"
-            >
-              <span className="flex items-center gap-3">
-                <Icon className="size-4 shrink-0" />
-                {item.label}
-              </span>
-              <span className="text-[10px] font-semibold uppercase tracking-wide">
-                Soon
-              </span>
-            </div>
-          );
-        }
 
         return (
           <Link

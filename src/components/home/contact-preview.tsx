@@ -1,7 +1,26 @@
+import { connection } from "next/server";
 import Link from "next/link";
-import { ArrowUpRight, Mail, Link2 } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
+import { FaLinkedinIn } from "react-icons/fa";
 
-export function ContactPreview() {
+import { prisma } from "@/lib/prisma";
+
+export async function ContactPreview() {
+  await connection();
+
+  const profile = await prisma.profile.findUnique({
+    where: { id: "main" },
+    select: {
+      email: true,
+      linkedinUrl: true,
+    },
+  });
+
+  const email = profile?.email?.trim() || "hello@alagbeoyinda.com";
+  const linkedinUrl =
+    profile?.linkedinUrl?.trim() ||
+    "https://www.linkedin.com/in/oyinalagbe/";
+
   return (
     <section className="bg-[#F7F7F4] py-24 sm:py-28 lg:py-32">
       <div className="container-main">
@@ -44,20 +63,25 @@ export function ContactPreview() {
 
           <div className="relative mt-14 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-white/15 pt-7">
             <a
-              href="https://www.linkedin.com/in/oyinalagbe/"
+              href={linkedinUrl}
               target="_blank"
               rel="noreferrer"
+              aria-label="Connect on LinkedIn"
               className="inline-flex items-center gap-2 text-xs font-medium text-white/70 transition-colors hover:text-champagne"
             >
-              <Link2 className="size-4" />
+              <FaLinkedinIn className="size-4" aria-hidden="true" />
               LinkedIn
-              <ArrowUpRight className="size-3" />
             </a>
 
-            <span className="inline-flex items-center gap-2 text-xs text-white/50">
-              <Mail className="size-4" />
-              Professional email coming soon
-            </span>
+            {email && (
+              <a
+                href={`mailto:${email}`}
+                className="inline-flex items-center gap-2 text-xs font-medium text-white/70 transition-colors hover:text-champagne"
+              >
+                <Mail className="size-4" aria-hidden="true" />
+                {email}
+              </a>
+            )}
           </div>
         </div>
       </div>

@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 
 import { AboutHero } from "@/components/about/about-hero";
 import { ProfessionalStory } from "@/components/about/professional-story";
-import { CoreCompetencies } from "@/components/about/core-competencies";
+import { CoreCompetenciesData } from "@/components/about/core-competencies-data";
 import { EducationSectionData } from "@/components/about/education-section-data";
 import { ProfessionalFocus } from "@/components/about/professional-focus";
 import { AboutCta } from "@/components/about/about-cta";
@@ -25,13 +25,17 @@ export default function AboutPage() {
       <main>
         <AboutHero />
         <ProfessionalStory />
-        <CoreCompetencies />
+        <Suspense fallback={null}>
+          <CoreCompetenciesData />
+        </Suspense>
 
         <Suspense fallback={null}>
           <EducationSectionData />
         </Suspense>
 
-        <ProfessionalFocus />
+        <Suspense fallback={null}>
+          <ProfessionalFocus />
+        </Suspense>
         <AboutCta />
       </main>
 

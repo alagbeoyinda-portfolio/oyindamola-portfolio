@@ -1,67 +1,67 @@
 import Link from "next/link";
 import { ArrowUpRight, BriefcaseBusiness, CalendarDays } from "lucide-react";
+import { connection } from "next/server";
+import { prisma } from "@/lib/prisma";
 
-const experiences = [
-  {
-    type: "Professional Experience",
-    role: "Senior Planning Officer",
-    organisation:
-      "Office of Public-Private Partnerships, Lagos State Government",
-    period: "Nov 2018 – Present",
-    description:
-      "Supports public-sector project planning, budget coordination, project monitoring and evaluation, stakeholder coordination, risk tracking and management reporting.",
-    highlights: [
-      "Annual budget planning and resource allocation",
-      "Monitoring PPP project milestones and performance",
-      "Monthly, quarterly and annual reporting",
-    ],
-    current: true,
-  },
-  {
-    type: "Project Experience",
-    role: "Project Manager",
-    organisation: "Eliam One",
-    period: "Dec 2026 – Present",
-    description:
-      "Coordinates the MVP delivery of a global cultural discovery and community platform, supporting scope definition, team coordination and early-stage execution planning.",
-    highlights: [
-      "MVP planning and scope coordination",
-      "Cross-functional team organisation",
-      "Sprint 0 preparation",
-    ],
-    current: true,
-  },
-  {
-    type: "Project Experience",
-    role: "Project Manager",
-    organisation: "Nemblo HR · Stanix Consulting",
-    period: "Nov 2026 – Dec 2026",
-    description:
-      "Led coordination of an HR management tool MVP through a four-week, four-sprint Agile delivery cycle.",
-    highlights: [
-      "Jira backlog organisation and prioritisation",
-      "Daily stand-ups and blocker follow-up",
-      "Sprint reviews and stakeholder reporting",
-    ],
-    current: false,
-  },
-  {
-    type: "Professional Experience",
-    role: "Customer Service Representative",
-    organisation: "Access Bank Plc",
-    period: "Mar 2017 – Oct 2018",
-    description:
-      "Handled customer enquiries, resolved service issues, recommended relevant banking products and maintained accurate customer information in line with regulatory requirements.",
-    highlights: [
-      "Customer relationship management",
-      "Issue resolution and service support",
-      "Regulatory compliance and data accuracy",
-    ],
-    current: false,
-  },
-];
+function formatExperienceDate(date: Date) {
+  return new Intl.DateTimeFormat("en-GB", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}
 
-export function ExperiencePreview() {
+function formatPeriod(startDate: Date, endDate: Date | null) {
+  return `${formatExperienceDate(startDate)} – ${
+    endDate ? formatExperienceDate(endDate) : "Present"
+  }`;
+}
+
+export async function ExperiencePreview() {
+  await connection();
+
+  const [technologyProjects, experiences] = await Promise.all([
+    prisma.technologyProject.findMany({
+      where: { isPublished: true },
+      orderBy: [{ sortOrder: "asc" }, { startDate: "desc" }],
+    }),
+    prisma.experience.findMany({
+      where: { isPublished: true },
+      orderBy: [{ sortOrder: "asc" }, { startDate: "desc" }],
+    }),
+  ]);
+
+  const journey = [
+    ...technologyProjects.map((project) => ({
+      id: `technology-${project.id}`,
+      type: "Technology Project",
+      role: project.role,
+      organisation: project.organisation || project.name,
+      period: formatPeriod(project.startDate, project.endDate),
+      description: project.description,
+      highlights:
+        project.responsibilities.length > 0
+          ? project.responsibilities
+          : project.deliveryFocus,
+      current: project.endDate === null,
+      startDate: project.startDate,
+    })),
+    ...experiences.map((experience) => ({
+      id: `experience-${experience.id}`,
+      type: experience.employmentType || "Professional Experience",
+      role: experience.jobTitle,
+      organisation: experience.organisation,
+      period: formatPeriod(experience.startDate, experience.endDate),
+      description: experience.description || "",
+      highlights:
+        experience.responsibilities.length > 0
+          ? experience.responsibilities
+          : experience.achievements,
+      current: experience.endDate === null,
+      startDate: experience.startDate,
+    })),
+  ].sort((a, b) => b.startDate.getTime() - a.startDate.getTime());
+
   return (
     <section className="bg-white py-24 sm:py-28 lg:py-32">
       <div className="container-main">
@@ -76,7 +76,9 @@ export function ExperiencePreview() {
 
             <h2 className="max-w-md font-display text-4xl leading-[1.15] tracking-tight text-charcoal sm:text-5xl">
               Experience built across{" "}
-              <span className="text-teal">people, projects and planning.</span>
+              <span className="text-teal">
+                people, projects and planning.
+              </span>
             </h2>
 
             <p className="mt-7 max-w-md text-sm leading-8 text-muted-foreground sm:text-base">
@@ -97,73 +99,85 @@ export function ExperiencePreview() {
           </div>
 
           <div className="relative">
-            <div className="absolute bottom-8 left-[15px] top-8 w-px bg-border sm:left-[19px]" />
+            {journey.length > 0 ? (
+              <>
+                <div className="absolute bottom-8 left-3.75 top-8 w-px bg-border sm:left-4.75" />
 
-            <div className="space-y-10">
-              {experiences.map((item) => (
-                <article
-                  key={`${item.organisation}-${item.role}`}
-                  className="relative pl-12 sm:pl-14"
-                >
-                  <span
-                    className={`absolute left-[9px] top-2 flex size-[13px] items-center justify-center rounded-full border-[3px] border-white ring-1 ring-teal sm:left-[13px] ${
-                      item.current ? "bg-teal" : "bg-champagne"
-                    }`}
-                  />
+                <div className="space-y-10">
+                  {journey.map((item) => (
+                    <article
+                      key={item.id}
+                      className="relative pl-12 sm:pl-14"
+                    >
+                      <span
+                        className={`absolute left-2.25 top-2 flex size-3.25 items-center justify-center rounded-full border-[3px] border-white ring-1 ring-teal sm:left-3.25 ${
+                          item.current ? "bg-teal" : "bg-champagne"
+                        }`}
+                      />
 
-                  <div className="rounded-2xl border border-border bg-white p-6 transition-all duration-300 hover:border-teal/30 hover:shadow-lg hover:shadow-charcoal/[0.04] sm:p-8">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <span className="rounded-full bg-teal/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-teal">
-                        {item.type}
-                      </span>
+                      <div className="rounded-2xl border border-border bg-white p-6 transition-all duration-300 hover:border-teal/30 hover:shadow-lg hover:shadow-charcoal/4 sm:p-8">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <span className="rounded-full bg-teal/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-teal">
+                            {item.type}
+                          </span>
 
-                      {item.current && (
-                        <span className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-teal">
-                          <span className="size-1.5 rounded-full bg-teal" />
-                          Current
-                        </span>
-                      )}
-                    </div>
+                          {item.current && (
+                            <span className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-teal">
+                              <span className="size-1.5 rounded-full bg-teal" />
+                              Current
+                            </span>
+                          )}
+                        </div>
 
-                    <h3 className="mt-6 font-display text-2xl text-charcoal sm:text-3xl">
-                      {item.role}
-                    </h3>
+                        <h3 className="mt-6 font-display text-2xl text-charcoal sm:text-3xl">
+                          {item.role}
+                        </h3>
 
-                    <p className="mt-2 flex items-start gap-2 text-sm font-semibold leading-6 text-charcoal/75">
-                      <BriefcaseBusiness className="mt-0.5 size-4 shrink-0 text-teal" />
-                      {item.organisation}
-                    </p>
+                        <p className="mt-2 flex items-start gap-2 text-sm font-semibold leading-6 text-charcoal/75">
+                          <BriefcaseBusiness className="mt-0.5 size-4 shrink-0 text-teal" />
+                          {item.organisation}
+                        </p>
 
-                    <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-                      <CalendarDays className="size-3.5" />
-                      {item.period}
-                    </p>
+                        <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+                          <CalendarDays className="size-3.5" />
+                          {item.period}
+                        </p>
 
-                    <p className="mt-5 text-sm leading-7 text-muted-foreground">
-                      {item.description}
-                    </p>
+                        {item.description && (
+                          <p className="mt-5 text-sm leading-7 text-muted-foreground">
+                            {item.description}
+                          </p>
+                        )}
 
-                    <div className="mt-6 border-t border-border pt-5">
-                      <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-                        Responsibilities and contributions
-                      </p>
+                        {item.highlights.length > 0 && (
+                          <div className="mt-6 border-t border-border pt-5">
+                            <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                              Responsibilities and contributions
+                            </p>
 
-                      <ul className="grid gap-3 sm:grid-cols-2">
-                        {item.highlights.map((highlight) => (
-                          <li
-                            key={highlight}
-                            className="flex items-start gap-2 text-xs leading-6 text-charcoal/75"
-                          >
-                            <span className="mt-2 size-1.5 shrink-0 rounded-full bg-teal" />
-                            {highlight}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
+                            <ul className="grid gap-3 sm:grid-cols-2">
+                              {item.highlights.map((highlight, index) => (
+                                <li
+                                  key={`${item.id}-highlight-${index}`}
+                                  className="flex items-start gap-2 text-xs leading-6 text-charcoal/75"
+                                >
+                                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-teal" />
+                                  {highlight}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Professional experience will be updated soon.
+              </p>
+            )}
           </div>
         </div>
       </div>

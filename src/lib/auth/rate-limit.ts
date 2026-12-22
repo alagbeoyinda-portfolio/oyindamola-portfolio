@@ -155,6 +155,13 @@ export async function consumeLoginRateLimit(
   };
 }
 
+export async function consumeContactRateLimit(
+  ipAddress: string,
+): Promise<RateLimitResult> {
+  const contactKey = getRateLimitKey(`contact:${ipAddress}`);
+  return consumeAttempt(contactKey, 5);
+}
+
 export async function clearAccountLoginAttempts(email: string): Promise<void> {
   const normalizedEmail = email.trim().toLowerCase();
   const accountKey = getRateLimitKey(`account:${normalizedEmail}`);
