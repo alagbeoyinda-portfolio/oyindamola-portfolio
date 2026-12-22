@@ -21,10 +21,14 @@ export default function Home() {
         <Suspense fallback={null}>
           <ExperiencePreview />
         </Suspense>
+        <Suspense fallback={null}>
         <ContactPreview />
+      </Suspense>
       </main>
         <SiteFooter />
-        <FloatingWhatsApp />
+        <Suspense fallback={null}>
+          <FloatingWhatsApp />
+        </Suspense>
     </>
   );
 }

@@ -50,7 +50,9 @@ export default function ExperiencePage() {
           <TechnologyProjects />
         </Suspense>
         <ProfessionalCapabilities />
-        <ExperienceCta />
+        <Suspense fallback={null}>
+          <ExperienceCta />
+        </Suspense>
       </main>
 
       <SiteFooter />
