@@ -13,6 +13,18 @@ import {
   X,
 } from "lucide-react";
 import { adminNotifications } from "@/lib/admin-notifications";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 type MediaAsset = {
   id: string;
@@ -224,12 +236,6 @@ export function MediaLibrary({
   }
 
   async function deleteAsset(asset: MediaAsset) {
-    const confirmed = window.confirm(
-      "Permanently delete this image? Images used by a profile or project cannot be deleted.",
-    );
-
-    if (!confirmed) return;
-
     setDeletingId(asset.id);
 
     try {
@@ -452,19 +458,51 @@ export function MediaLibrary({
                     </button>
                   )}
 
-                  <button
-                    type="button"
-                    onClick={() => void deleteAsset(asset)}
-                    disabled={editing || selected || deletingId === asset.id}
-                    className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-red-200 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {deletingId === asset.id ? (
-                      <LoaderCircle className="size-3.5 animate-spin" />
-                    ) : (
-                      <Trash2 className="size-3.5" />
-                    )}
-                    {deletingId === asset.id ? "Deleting..." : "Delete image"}
-                  </button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <button
+                        type="button"
+                        disabled={editing || selected || deletingId === asset.id}
+                        className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-red-200 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {deletingId === asset.id ? (
+                          <LoaderCircle className="size-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="size-3.5" />
+                        )}
+                        {deletingId === asset.id ? "Deleting..." : "Delete image"}
+                      </button>
+                    </AlertDialogTrigger>
+
+                    <AlertDialogContent size="sm" className="w-[calc(100%-2rem)] max-w-md! rounded-2xl p-6">
+                      <AlertDialogHeader>
+                        <AlertDialogMedia className="mx-auto size-12 rounded-full bg-red-50 text-red-600 sm:mx-0">
+                          <Trash2 className="size-5" />
+                        </AlertDialogMedia>
+                        <AlertDialogTitle className="text-lg font-semibold text-[#252C30]">
+                          Delete this image?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription className="text-sm leading-6">
+                          This image will be permanently deleted from your media
+                          library. Images used by a profile or project cannot be
+                          deleted. This action cannot be undone.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+
+                      <AlertDialogFooter className="mt-2">
+                        <AlertDialogCancel className="w-full cursor-pointer">
+                          Cancel
+                        </AlertDialogCancel>
+                        <AlertDialogAction
+                          variant="destructive"
+                          onClick={() => void deleteAsset(asset)}
+                          className="w-full min-w-0 cursor-pointer whitespace-nowrap px-2 text-xs sm:text-sm"
+                        >
+                          Delete image
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
               </article>
             );
