@@ -67,7 +67,7 @@ export function SiteFooter() {
 
         <div className="mt-12 flex flex-col justify-between gap-4 border-t border-border pt-6 sm:flex-row sm:items-center">
           <p className="text-[11px] text-muted-foreground">
-            © <CopyrightYear /> Omoiyokhan Alagbe. All rights reserved.
+            © <CopyrightYear /> Oyindamola Alagbe. All rights reserved.
           </p>
 
           <Link

@@ -1,5 +1,11 @@
 import { connection } from "next/server";
-import { KeyRound, Settings, UserRound, MessageSquare } from "lucide-react";
+import {
+  KeyRound,
+  Settings,
+  UserRound,
+  MessageSquare,
+  FileText,
+} from "lucide-react";
 
 import { prisma } from "@/lib/prisma";
 import {
@@ -8,6 +14,7 @@ import {
 } from "@/components/admin/change-password-form";
 import { ProfileContactForm } from "@/components/admin/profile-contact-form";
 import { ContactFormSetting } from "@/components/admin/contact-form-setting";
+import { CvManagementForm } from "@/components/admin/cv-management-form";
 
 export const metadata = {
   title: "Settings | Admin",
@@ -27,6 +34,7 @@ export default async function AdminSettingsPage() {
         whatsapp: true,
         linkedinUrl: true,
         location: true,
+        cvUrl: true,
       },
     }),
     prisma.siteSettings.findUnique({
@@ -58,7 +66,9 @@ export default async function AdminSettingsPage() {
               <UserRound className="size-5" />
             </span>
             <div>
-              <h2 className="font-semibold text-[#252C30]">Profile & Contact</h2>
+              <h2 className="font-semibold text-[#252C30]">
+                Profile & Contact
+              </h2>
               <p className="mt-1 text-xs text-[#6B7280]">
                 Manage the contact details displayed on your public portfolio.
               </p>
@@ -97,6 +107,33 @@ export default async function AdminSettingsPage() {
         <div className="border-b border-[#E5E7E5] px-5 py-5 sm:px-7">
           <div className="flex items-center gap-3">
             <span className="flex size-10 items-center justify-center rounded-xl bg-[#E8F3F1] text-[#0F766E]">
+              <FileText className="size-5" />
+            </span>
+            <div>
+              <h2 className="font-semibold text-[#252C30]">CV Management</h2>
+              <p className="mt-1 text-xs text-[#6B7280]">
+                Upload or replace the CV visitors can download from your
+                homepage.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="px-5 py-6 sm:px-7">
+          {profile ? (
+            <CvManagementForm currentCvUrl={profile.cvUrl ?? null} />
+          ) : (
+            <p className="text-sm text-[#6B7280]">
+              Configure your professional profile before uploading a CV.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <section className="overflow-hidden rounded-2xl border border-[#E5E7E5] bg-white">
+        <div className="border-b border-[#E5E7E5] px-5 py-5 sm:px-7">
+          <div className="flex items-center gap-3">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-[#E8F3F1] text-[#0F766E]">
               <MessageSquare className="size-5" />
             </span>
             <div>
@@ -108,7 +145,9 @@ export default async function AdminSettingsPage() {
           </div>
         </div>
         <div className="px-5 py-6 sm:px-7">
-          <ContactFormSetting enabled={siteSettings?.contactFormEnabled ?? true} />
+          <ContactFormSetting
+            enabled={siteSettings?.contactFormEnabled ?? true}
+          />
         </div>
       </section>
 
@@ -119,7 +158,9 @@ export default async function AdminSettingsPage() {
               <KeyRound className="size-5" />
             </span>
             <div>
-              <h2 className="font-semibold text-[#252C30]">Account & Security</h2>
+              <h2 className="font-semibold text-[#252C30]">
+                Account & Security
+              </h2>
               <p className="mt-1 text-xs text-[#6B7280]">
                 Change your administrator password.
               </p>

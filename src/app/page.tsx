@@ -13,7 +13,9 @@ export default function Home() {
     <>
       <SiteHeader />
       <main>
-        <HeroSection />
+        <Suspense fallback={null}>
+          <HeroSection />
+        </Suspense>
         <AboutPreview />
         <Suspense fallback={null}>
           <ProjectsPreview />
@@ -22,13 +24,13 @@ export default function Home() {
           <ExperiencePreview />
         </Suspense>
         <Suspense fallback={null}>
-        <ContactPreview />
-      </Suspense>
-      </main>
-        <SiteFooter />
-        <Suspense fallback={null}>
-          <FloatingWhatsApp />
+          <ContactPreview />
         </Suspense>
+      </main>
+      <SiteFooter />
+      <Suspense fallback={null}>
+        <FloatingWhatsApp />
+      </Suspense>
     </>
   );
 }

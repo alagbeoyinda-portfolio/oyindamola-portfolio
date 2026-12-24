@@ -80,6 +80,8 @@ model Profile {
   phone             String?
   whatsapp          String?
   linkedinUrl       String?
+  cvUrl             String?
+  cvPublicId        String?
   profileImageId    String?     @unique
   profileImage      MediaAsset? @relation("ProfileImage", fields: [profileImageId], references: [id], onDelete: SetNull)
   createdAt         DateTime    @default(now())
@@ -290,20 +292,20 @@ enum TechnologyProjectStatus {
 }
 
 model TechnologyProject {
-  id              String                  @id @default(cuid())
-  name            String
-  role            String
-  organisation    String?
-  description     String                  @db.Text
-  startDate       DateTime                @db.Date
-  endDate         DateTime?               @db.Date
-  status          TechnologyProjectStatus @default(IN_PROGRESS)
-  responsibilities String[]               @default([])
-  deliveryFocus   String[]                @default([])
-  sortOrder       Int                     @default(0)
-  isPublished     Boolean                 @default(true)
-  createdAt       DateTime                @default(now())
-  updatedAt       DateTime                @updatedAt
+  id               String                  @id @default(cuid())
+  name             String
+  role             String
+  organisation     String?
+  description      String                  @db.Text
+  startDate        DateTime                @db.Date
+  endDate          DateTime?               @db.Date
+  status           TechnologyProjectStatus @default(IN_PROGRESS)
+  responsibilities String[]                @default([])
+  deliveryFocus    String[]                @default([])
+  sortOrder        Int                     @default(0)
+  isPublished      Boolean                 @default(true)
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
 
   @@index([sortOrder])
   @@index([isPublished])
